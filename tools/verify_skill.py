@@ -191,13 +191,13 @@ def check_example_counts():
 
 
 def check_audit(version):
-    name = f"AUDIT-{version}.md"
+    name = "AUDIT.md"
     if not os.path.isfile(os.path.join(ROOT, name)):
-        fail(f"missing audit report for version {version}: {name}")
+        fail(f"missing audit report: {name}")
         return
     text = read_text(name)
-    if f"# PECMD Pro Max {version}" not in text.splitlines()[0]:
-        fail(f"{name} title does not match version {version}")
+    if f"修复版本：`{version}`" not in text:
+        fail(f"{name} version line does not match SKILL.md version {version}")
     ids = re.findall(r"^\|\s*((?:V|G|D|S|PS|X)-\d+|C-MSTR)\s*\|", text, re.M)
     if len(ids) != len(set(ids)):
         fail(f"{name} contains duplicate issue IDs")

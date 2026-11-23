@@ -1,0 +1,4 @@
+# Runtime assets must keep their exact bytes: examples are encoding-sensitive
+# and both examples/ and bin/ are covered by SHA-256 manifests.
+examples/** -text
+bin/** -text

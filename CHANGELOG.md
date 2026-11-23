@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.8.1 — 2026-11-24
+
+- 修复发布包字节稳定性：新增 `.gitattributes`，将 `examples/**` 与 `bin/**` 标记为 `-text`，避免跨平台 checkout 转换 CRLF 导致 SHA256 清单失配。
+- 审计报告改为稳定文件名 `AUDIT.md`，版本写入正文，不再随每次发版重命名。
+- `v1.8.0` 标签因上述换行符问题在 CI 校验失败，未发布到 ClawHub；本版为可发布版本。
+
 ## 1.8.0 — 2026-11-24
 
 这是 ClawHub 已发布 1.7.1 之后的下一个版本。历史 `v1.6.0`–`v1.7.1` 标签的 `SKILL.md` frontmatter 一直停在 1.5.5；本版起由 CI 强制校验 tag 与 frontmatter 一致。
@@ -53,7 +59,7 @@
 
 ### 审计闭环（1.8.0 补充）
 
-- 新增 `AUDIT-1.8.0.md`：5 份领域报告 128 项 + 8 项跨文档一致性问题，共 136 项逐项记录修复位置；26 个 P0 全部给出精确行号。
+- 新增 `AUDIT.md`：5 份领域报告 128 项 + 8 项跨文档一致性问题，共 136 项逐项记录修复位置；26 个 P0 全部给出精确行号。
 - 补齐 `EXIT FILE` 仅退出当前 LOAD 层、inline `LOOP` 多行示例、`TIME` 回调主线程串行说明、`LOCK --exist -1=失败`、`CoCreateInstance --ret`、`ENVI @@POS` 第 9 字段、`@`/`-` 分区项过滤、`STRL` 的 `*`/`-8`/`-bin` 变体。
 - 校验器新增审计表检查：必须覆盖 136 个唯一 ID，其中 P0 恰为 26 项。
 - 发布 workflow 新增 `verify` job：发布前运行校验器，并强制 tag 版本与 `SKILL.md` frontmatter 一致。

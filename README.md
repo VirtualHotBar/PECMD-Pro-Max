@@ -4,7 +4,7 @@
 
 简体中文 | [English](./README.en.md)
 
-[![Version](https://img.shields.io/badge/version-1.8.0-blue)](./SKILL.md)
+[![Version](https://img.shields.io/badge/version-1.8.1-blue)](./SKILL.md)
 [![License](https://img.shields.io/badge/license-NonCopyRight-yellow)](./LICENSE)
 [![PECMD](https://img.shields.io/badge/PECMD-v1.88+-green)](https://pecmd.net)
 
@@ -20,7 +20,7 @@ pecmd-pro-max/
 ├── README.en.md                     ← English version
 ├── SKILL.md                         ← 主技能文件 — 心智模型、变量系统、关键规则、陷阱（649行）
 ├── CHANGELOG.md                     ← 版本变更记录
-├── AUDIT-1.8.0.md                   ← 136 项审计问题逐项修复对照（26 个 P0）
+├── AUDIT.md                         ← 136 项审计问题逐项修复对照（26 个 P0）
 ├── RELEASE.md                       ← 发布检查清单（tag/版本/校验/ClawHub）
 ├── bin/                             ← 内置 PECMD 1.88.05.94 解释器（x86/x64、GUI/CLI）
 │   └── README.md                    ← 版本、来源、哈希与用法

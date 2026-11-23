@@ -1,6 +1,6 @@
 # Release Checklist
 
-1. Update the version in `SKILL.md`, both README badges, `CHANGELOG.md`, and rename the audit report to `AUDIT-<version>.md`.
+1. Update the version in `SKILL.md`, both README badges, `CHANGELOG.md`, and the `修复版本` line in `AUDIT.md`.
 2. Run `python -I tools/verify_skill.py`. It enforces link/fence integrity, line counts, manifest hashes, exactly 136 audit IDs, and exactly 26 P0 rows.
 3. Commit the release changes and push `main`.
 4. Create an annotated tag: `git tag -a v<version> -m "PECMD Pro Max <version>"`.

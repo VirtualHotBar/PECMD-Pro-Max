@@ -4,7 +4,7 @@
 
 [简体中文](./README.md) | English
 
-[![Version](https://img.shields.io/badge/version-1.8.0-blue)](./SKILL.md)
+[![Version](https://img.shields.io/badge/version-1.8.1-blue)](./SKILL.md)
 [![License](https://img.shields.io/badge/license-NonCopyRight-yellow)](./LICENSE)
 [![PECMD](https://img.shields.io/badge/PECMD-v1.88+-green)](https://pecmd.net)
 
@@ -20,7 +20,7 @@ pecmd-pro-max/
 ├── README.en.md                     ← You're reading it
 ├── SKILL.md                         ← Main skill file — mental model, variable system, critical rules, traps (649 lines)
 ├── CHANGELOG.md                     ← Version history
-├── AUDIT-1.8.0.md                   ← Item-by-item closure of 136 audit issues (26 P0)
+├── AUDIT.md                         ← Item-by-item closure of 136 audit issues (26 P0)
 ├── RELEASE.md                       ← Release checklist (tag/version/verify/ClawHub)
 ├── bin/                             ← Bundled PECMD 1.88.05.94 (x86/x64, GUI/CLI)
 │   └── README.md                    ← Versions, provenance, hashes, usage
