@@ -4,13 +4,13 @@
 
 [简体中文](./README.md) | English
 
-[![Version](https://img.shields.io/badge/version-1.6.0-blue)](./SKILL.md)
+[![Version](https://img.shields.io/badge/version-1.8.0-blue)](./SKILL.md)
 [![License](https://img.shields.io/badge/license-NonCopyRight-yellow)](./LICENSE)
 [![PECMD](https://img.shields.io/badge/PECMD-v1.88+-green)](https://pecmd.net)
 
 ## What is this?
 
-PECMD Pro Max is a **Claude Code skill** that teaches AI coding assistants to write correct PECMD2012 scripts. PECMD is the WinPE Commander — a scripting language and command interpreter used for Windows PE boot scripts, lightweight GUI system tools, disk utilities, and pre-install environment automation. Its variable scope rules, hex memory model, and window system are notoriously tricky. This skill encodes 10+ years of PECMD scripting knowledge so your AI assistant can write production-ready `.wcs` / `.wci` / `.wce` files without the usual trial-and-error.
+PECMD Pro Max is an **AI coding assistant skill** that teaches AI coding assistants to write correct PECMD2012 scripts. PECMD is the WinPE Commander — a scripting language and command interpreter used for Windows PE boot scripts, lightweight GUI system tools, disk utilities, and pre-install environment automation. Its variable scope rules, hex memory model, and window system are notoriously tricky. This skill encodes 10+ years of PECMD scripting knowledge so your AI assistant can write production-ready `.wcs` / `.wci` / `.wce` files without the usual trial-and-error.
 
 ## File structure
 
@@ -20,7 +20,8 @@ pecmd-pro-max/
 ├── README.en.md                     ← You're reading it
 ├── SKILL.md                         ← Main skill file — mental model, variable system, critical rules, traps (649 lines)
 ├── CHANGELOG.md                     ← Version history
-├── AUDIT-1.6.0.md                   ← Item-by-item closure of 136 audit issues (26 P0)
+├── AUDIT-1.8.0.md                   ← Item-by-item closure of 136 audit issues (26 P0)
+├── RELEASE.md                       ← Release checklist (tag/version/verify/ClawHub)
 ├── bin/                             ← Bundled PECMD 1.88.05.94 (x86/x64, GUI/CLI)
 │   └── README.md                    ← Versions, provenance, hashes, usage
 ├── examples/                        ← 43 complete examples (startup/GUI/disk/system/network/apps)
@@ -80,11 +81,12 @@ Copy the `pecmd-pro-max/` folder into your AI coding assistant's skills director
 
 - **Claude Code**: `~/.claude/skills/pecmd-pro-max/`
 - **OpenCode**: `~/.config/opencode/skills/pecmd-pro-max/`
+- **ZCode / Agent Skills**: `~/.agents/skills/pecmd-pro-max/` (Windows: `%USERPROFILE%\.agents\skills\pecmd-pro-max\`)
 
 ## Requirements
 
-- [Claude Code](https://claude.ai), [OpenCode](https://opencode.ai), or any compatible AI coding tool that supports agent skills
-- [PECMD2012](https://pecmd.net) v1.88+ (the interpreter that runs the generated scripts)
+- [Claude Code](https://claude.ai), [OpenCode](https://opencode.ai), ZCode, or any compatible AI coding tool that supports agent skills
+- `bin/` already bundles PECMD2012 1.88.05.94 (x86/x64, GUI/CLI); an external [PECMD2012](https://pecmd.net) v1.88+ is only needed to replace or upgrade the interpreter
 
 ## License
 

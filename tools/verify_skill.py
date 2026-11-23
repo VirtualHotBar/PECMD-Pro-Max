@@ -15,7 +15,7 @@ REQUIRED = [
     "README.md",
     "README.en.md",
     "CHANGELOG.md",
-    "AUDIT-1.6.0.md",
+    "RELEASE.md",
     "references/commands-full.md",
     "references/pecmd-gui.md",
     "references/pe-startup.md",
@@ -150,6 +150,7 @@ def check_version():
             fail(f"{rel} badge does not match SKILL.md version {version}")
     if f"## {version}" not in read_text("CHANGELOG.md"):
         fail(f"CHANGELOG.md has no entry for version {version}")
+    return version
 
 
 def check_example_counts():
@@ -189,17 +190,23 @@ def check_example_counts():
             fail(f"examples/README.md: {name} says {claimed} lines, actual {actual}")
 
 
-def check_audit():
-    text = read_text("AUDIT-1.6.0.md")
+def check_audit(version):
+    name = f"AUDIT-{version}.md"
+    if not os.path.isfile(os.path.join(ROOT, name)):
+        fail(f"missing audit report for version {version}: {name}")
+        return
+    text = read_text(name)
+    if f"# PECMD Pro Max {version}" not in text.splitlines()[0]:
+        fail(f"{name} title does not match version {version}")
     ids = re.findall(r"^\|\s*((?:V|G|D|S|PS|X)-\d+|C-MSTR)\s*\|", text, re.M)
     if len(ids) != len(set(ids)):
-        fail("AUDIT-1.6.0.md contains duplicate issue IDs")
+        fail(f"{name} contains duplicate issue IDs")
     if len(set(ids)) != 136:
-        fail(f"AUDIT-1.6.0.md should cover 136 issues, found {len(set(ids))}")
+        fail(f"{name} should cover 136 issues, found {len(set(ids))}")
     p0 = text.split("## 1. P0")[1].split("## 2. P1")[0]
     p0_ids = re.findall(r"^\|\s*((?:V|G|D|S|PS)-\d+|C-MSTR)\s*\|", p0, re.M)
     if len(set(p0_ids)) != 26:
-        fail(f"AUDIT-1.6.0.md should list 26 P0 issues, found {len(set(p0_ids))}")
+        fail(f"{name} should list 26 P0 issues, found {len(set(p0_ids))}")
 
 
 def check_manifest(manifest, root_rel, exclude=()):
@@ -243,9 +250,10 @@ def main():
     check_fences()
     check_links()
     check_forbidden()
-    check_version()
+    version = check_version()
+    if version:
+        check_audit(version)
     check_line_counts()
-    check_audit()
     check_example_counts()
     check_manifest("examples/MANIFEST.sha256", "examples", ("README.md", "MANIFEST.sha256"))
     check_manifest("bin/SHA256SUMS.txt", "bin", ("README.md", "SHA256SUMS.txt"))

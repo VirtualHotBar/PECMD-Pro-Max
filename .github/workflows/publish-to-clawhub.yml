@@ -5,8 +5,30 @@ on:
     tags:
       - 'v*'
 
+permissions:
+  contents: read
+
 jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Verify skill package
+        run: python tools/verify_skill.py
+      - name: Check tag matches SKILL.md
+        shell: bash
+        run: |
+          VERSION="${GITHUB_REF#refs/tags/v}"
+          FILE_VERSION=$(sed -n 's/^version:[[:space:]]*//p' SKILL.md | head -n1 | tr -d '\r')
+          echo "tag=$VERSION frontmatter=$FILE_VERSION"
+          test -n "$FILE_VERSION"
+          test "$VERSION" = "$FILE_VERSION"
+
   publish:
+    needs: verify
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -16,7 +38,7 @@ jobs:
         shell: bash
         run: |
           VERSION="${GITHUB_REF#refs/tags/v}"
-          echo "version=$VERSION" >> $GITHUB_OUTPUT
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "Version: $VERSION"
 
       - name: Login to ClawHub

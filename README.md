@@ -4,7 +4,7 @@
 
 简体中文 | [English](./README.en.md)
 
-[![Version](https://img.shields.io/badge/version-1.6.0-blue)](./SKILL.md)
+[![Version](https://img.shields.io/badge/version-1.8.0-blue)](./SKILL.md)
 [![License](https://img.shields.io/badge/license-NonCopyRight-yellow)](./LICENSE)
 [![PECMD](https://img.shields.io/badge/PECMD-v1.88+-green)](https://pecmd.net)
 
@@ -20,7 +20,8 @@ pecmd-pro-max/
 ├── README.en.md                     ← English version
 ├── SKILL.md                         ← 主技能文件 — 心智模型、变量系统、关键规则、陷阱（649行）
 ├── CHANGELOG.md                     ← 版本变更记录
-├── AUDIT-1.6.0.md                   ← 136 项审计问题逐项修复对照（26 个 P0）
+├── AUDIT-1.8.0.md                   ← 136 项审计问题逐项修复对照（26 个 P0）
+├── RELEASE.md                       ← 发布检查清单（tag/版本/校验/ClawHub）
 ├── bin/                             ← 内置 PECMD 1.88.05.94 解释器（x86/x64、GUI/CLI）
 │   └── README.md                    ← 版本、来源、哈希与用法
 ├── examples/                        ← 43 个完整示例（启动/GUI/磁盘/系统/网络/应用）
@@ -80,11 +81,12 @@ CALL @MainWin
 
 - **Claude Code**: `~/.claude/skills/pecmd-pro-max/`
 - **OpenCode**: `~/.config/opencode/skills/pecmd-pro-max/`
+- **ZCode / Agent Skills**: `~/.agents/skills/pecmd-pro-max/`（Windows: `%USERPROFILE%\.agents\skills\pecmd-pro-max\`）
 
 ## 运行要求
 
-- [Claude Code](https://claude.ai)、[OpenCode](https://opencode.ai) 或任何支持 agent 技能的兼容 AI 编码工具
-- [PECMD2012](https://pecmd.net) v1.88+（执行生成脚本的解释器）
+- [Claude Code](https://claude.ai)、[OpenCode](https://opencode.ai)、ZCode 或任何支持 agent 技能的兼容 AI 编码工具
+- `bin/` 已内置 PECMD2012 1.88.05.94（x86/x64、GUI/CLI）；仅在需要替换或升级解释器时才需外部 [PECMD2012](https://pecmd.net) v1.88+
 
 ## 协议
 
