@@ -4,7 +4,7 @@
 
 简体中文 | [English](./README.en.md)
 
-[![Version](https://img.shields.io/badge/version-1.5.1-blue)](./SKILL.md)
+[![Version](https://img.shields.io/badge/version-1.6.0-blue)](./SKILL.md)
 [![License](https://img.shields.io/badge/license-NonCopyRight-yellow)](./LICENSE)
 [![PECMD](https://img.shields.io/badge/PECMD-v1.88+-green)](https://pecmd.net)
 
@@ -18,11 +18,19 @@ PECMD Pro Max 是一个 **AI 编码助手技能文件**，教会 AI 如何编写
 pecmd-pro-max/
 ├── README.md                        ← 你正在阅读
 ├── README.en.md                     ← English version
-├── SKILL.md                         ← 主技能文件 — 心智模型、变量系统、关键规则、陷阱（561行）
+├── SKILL.md                         ← 主技能文件 — 心智模型、变量系统、关键规则、陷阱（640行）
+├── CHANGELOG.md                     ← 版本变更记录
+├── bin/                             ← 内置 PECMD 1.88.05.94 解释器（x86/x64、GUI/CLI）
+│   └── README.md                    ← 版本、来源、哈希与用法
+├── examples/                        ← 43 个完整示例（启动/GUI/磁盘/系统/网络/应用）
+│   └── README.md                    ← 示例索引、编码说明与来源
+├── tools/
+│   └── verify_skill.py              ← 校验围栏、链接、清单哈希与已知反模式
 └── references/
-    ├── commands-full.md             ← 110+ 条命令完整参考（1943行）
-    ├── pecmd-gui.md                 ← 完整 GUI 控件与窗口系统参考（2178行）
-    ├── pe-startup.md                ← WinPE 启动流程、环境限制、PE版本差异
+    ├── commands-full.md             ← 110+ 条命令完整参考（1990行）
+    ├── pecmd-gui.md                 ← 完整 GUI 控件与窗口系统参考（2166行）
+    ├── pe-startup.md                ← WinPE 启动流程、环境限制、PE版本差异（255行）
+    ├── troubleshooting.md           ← 常见错误排查、DLL 调用失败、变量引用（382行）
     └── how-tos/
         ├── storage.md               ← 磁盘/分区/文件/注册表/设备 写法示例
         ├── system.md                ← 进程/线程/系统/工具/回调 写法示例
@@ -37,7 +45,9 @@ pecmd-pro-max/
 - **按域组织的写法示例** —— 磁盘/分区、进程/线程、GUI控件/绘制、网络/COM，按主题独立文件，AI按需加载
 - **完整 GUI 参考** —— 所有 25 种控件与子窗口（`LABE`、`EDIT`、`CHEK`、`RADI`、`IMAG`、`TABL`、`LIST`、`MEMO`、`TREE`...）、ENVI @ 控件属性大全、消息系统、窗口管理
 - **WinPE 启动流程** —— 从 `winpeshl.exe` → `PECMD MAIN PECMD.INI` 直至 `EXPLORER.EXE`，包含 `WinXShell` 集成
-- **50 个内置变量全表** —— 路径/Shell变量、进程/线程变量、窗口/GUI变量、脚本/运行时变量、命令结果变量
+- **内置解释器与示例，零外部依赖** —— 随技能分发 PECMD 1.88.05.94（x86/x64、GUI/CLI）与 43 个完整示例，克隆后即可对照与本地验证
+- **可验证的文档** —— `tools/verify_skill.py` 校验代码围栏、相对链接、示例/二进制哈希与已知错误写法，GitHub Actions 同步执行
+- **多线程与跨线程变量** —— `THREAD` 各变体、`&::` 全局变量、`LOCK` 命名锁与单实例互斥
 - **17 个 ENVI 运行时控制命令** —— EnviMode、ForceLocal、Alias、WndProc、memvar、LoadPlugin、DisX64、zero、Arg、Clipboard、EnviBroad、__arg、LoadEnvi、HelpColor、DeskTopFresh(@@)、TaskIcoMenu(@@)、EXPORTLOCAL
 - **ForceLocal + EnviMode 默认值** —— 确保每个生成的脚本都使用最安全的变量作用域
 - **代码组织规则** —— `_SUB` 声明时解析 vs 运行时调用、`SET^` Win32 回调绑定、`CALL @` 变体速查表
