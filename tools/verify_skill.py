@@ -15,6 +15,7 @@ REQUIRED = [
     "README.md",
     "README.en.md",
     "CHANGELOG.md",
+    "AUDIT-1.6.0.md",
     "references/commands-full.md",
     "references/pecmd-gui.md",
     "references/pe-startup.md",
@@ -188,6 +189,19 @@ def check_example_counts():
             fail(f"examples/README.md: {name} says {claimed} lines, actual {actual}")
 
 
+def check_audit():
+    text = read_text("AUDIT-1.6.0.md")
+    ids = re.findall(r"^\|\s*((?:V|G|D|S|PS|X)-\d+|C-MSTR)\s*\|", text, re.M)
+    if len(ids) != len(set(ids)):
+        fail("AUDIT-1.6.0.md contains duplicate issue IDs")
+    if len(set(ids)) != 136:
+        fail(f"AUDIT-1.6.0.md should cover 136 issues, found {len(set(ids))}")
+    p0 = text.split("## 1. P0")[1].split("## 2. P1")[0]
+    p0_ids = re.findall(r"^\|\s*((?:V|G|D|S|PS)-\d+|C-MSTR)\s*\|", p0, re.M)
+    if len(set(p0_ids)) != 26:
+        fail(f"AUDIT-1.6.0.md should list 26 P0 issues, found {len(set(p0_ids))}")
+
+
 def check_manifest(manifest, root_rel, exclude=()):
     path = os.path.join(ROOT, manifest)
     if not os.path.isfile(path):
@@ -231,6 +245,7 @@ def main():
     check_forbidden()
     check_version()
     check_line_counts()
+    check_audit()
     check_example_counts()
     check_manifest("examples/MANIFEST.sha256", "examples", ("README.md", "MANIFEST.sha256"))
     check_manifest("bin/SHA256SUMS.txt", "bin", ("README.md", "SHA256SUMS.txt"))

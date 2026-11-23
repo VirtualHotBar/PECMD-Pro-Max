@@ -137,7 +137,8 @@ SOCK --unknown &&pObj                      // IUnknown pointer (auto-release)
 SET#$$ &CLSID=4590f811 1d3a 11d0 891f 00aa004b2e24
 SET#$$ &IID=dc12a687 737f 11cf 884d 00aa004b2e24
 
-CALL $--qd --16 OLE32.DLL,CoCreateInstance,*&CLSID,#0,#1,*&IID,*&pObj
+CALL $--qd --16 --ret:&&hr OLE32.DLL,CoCreateInstance,*&CLSID,#0,#1,*&IID,*&pObj
+IFEX $%&hr%<>0, MESS CoCreateInstance failed: 0x%&hr%
 
 // Call vtable method (index 3)
 CALL $--16 --ret:&&hr #,*&pObj.%&iMethod%,arg1,arg2

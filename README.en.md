@@ -18,8 +18,9 @@ PECMD Pro Max is a **Claude Code skill** that teaches AI coding assistants to wr
 pecmd-pro-max/
 ├── README.md                        ← Simplified Chinese
 ├── README.en.md                     ← You're reading it
-├── SKILL.md                         ← Main skill file — mental model, variable system, critical rules, traps (640 lines)
+├── SKILL.md                         ← Main skill file — mental model, variable system, critical rules, traps (649 lines)
 ├── CHANGELOG.md                     ← Version history
+├── AUDIT-1.6.0.md                   ← Item-by-item closure of 136 audit issues (26 P0)
 ├── bin/                             ← Bundled PECMD 1.88.05.94 (x86/x64, GUI/CLI)
 │   └── README.md                    ← Versions, provenance, hashes, usage
 ├── examples/                        ← 43 complete examples (startup/GUI/disk/system/network/apps)
@@ -27,9 +28,9 @@ pecmd-pro-max/
 ├── tools/
 │   └── verify_skill.py              ← Checks fences, links, manifest hashes, known-bad patterns
 └── references/
-    ├── commands-full.md             ← Complete 110+ command reference (1990 lines)
+    ├── commands-full.md             ← Complete 110+ command reference (1993 lines)
     ├── pecmd-gui.md                 ← Comprehensive GUI controls & window system reference (2166 lines)
-    ├── pe-startup.md                ← WinPE boot flow, environment limitations, PE version differences (255 lines)
+    ├── pe-startup.md                ← WinPE boot flow, environment limitations, PE version differences (258 lines)
     ├── troubleshooting.md           ← Troubleshooting: DLL calls, variable references (382 lines)
     └── how-tos/
         ├── storage.md               ← Disk/partition/file/registry/device how-tos

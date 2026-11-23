@@ -160,7 +160,7 @@ _SUB CheckSingle *
         IFEX $%&wid%>0,
         {
             ENVI @@Visible=%&wid%:2                 // restore window
-            ENVI @@POS=%&wid%:::::::1               // bring to foreground
+            ENVI @@POS=%&wid%::::::::1               // 第 9 字段：前置+激活
         }
         EXIT FILE
     }
@@ -278,6 +278,8 @@ TIME Timer1,1000, %&callback%
 SET callback=CALL OnTimerB                            // switch handler on next tick
 ```
 
+> `TIME` 回调在 PECMD 主消息循环线程串行执行；长任务会阻塞 UI，必要时用 `THREAD+` 卸载。纯脚本、无消息泵时定时器不会触发。
+
 ---
 
 ## 14. 复合条件与流程控制
@@ -360,7 +362,7 @@ CALC &&pct=100 - 100 * %&used% / %&total% ##1       // percentage, force decimal
 ```wcs
 // From second instance, restore first instance:
 ENVI @@Visible=%&windowID%:2                         // 2=SW_SHOWNORMAL（不是 SW_RESTORE）
-ENVI @@POS=%&windowID%:::::::1                       // bring to foreground + activate
+ENVI @@POS=%&windowID%::::::::1                      // 第 9 字段：前置+激活（SW_SHOWNORMAL 另见 :2）
 
 // In Window, save its HWND:
 ENVI @window.POS=?&InitX:&InitY:&InitW:&InitH

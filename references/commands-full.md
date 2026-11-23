@@ -673,7 +673,7 @@ FLNK targetPath,                       // 删除链接（源为空）
 ```
 // 列出/信息操作
 PART list disk,&var                         // 列出所有磁盘号
-PART list disk N,&var                       // 磁盘信息（大小、柱面、磁头、介质类型、签名、总线、类型、可移动）
+PART list disk N,&var                       // 磁盘信息（2=大小 7=媒体 8=签名 9=总线 10=分区类型；另含柱面/磁头/可移动）
 PART list part N,&var                       // 列出磁盘 N 上的分区号
 PART -hextp list part N#M,&var              // 分区信息（十六进制类型 0xNN）
 PART -hextp -phy list part N#M,&var         // 分区信息，含物理编号（1-4 主分区，5-N 逻辑分区）
@@ -1578,11 +1578,14 @@ count < 1 时返回最右边位置。返回 0 表示未找到。
 
 ### 其他字符串操作
 ```
-LSTR &left=N,%&str%                     // 前 N 个字符
-RSTR &right=N,%&str%                    // 后 N 个字符
+LSTR &left=N,%&str%                     // 前 N 个字符（N<1 返回整串）
+RSTR &right=N,%&str%                    // 后 N 个字符（N<1 返回整串）
 SSTR [-case] &pos=needle,count,%&str%    // LPOS* 别名——查找子字符串位置（非子串提取）
 RPOS &pos=needle,[1],%&haystack%        // 查找最后一个（行为与 LPOS 类似，从右起）
-STRL &len=%&str%                        // 字符串长度
+STRL &len=%&str%                        // Unicode 字符数（汉字计 1）
+STRL -8 &len=%&str%                     // UTF-8 字节数
+STRL * &len=varName                     // * 后是变量名；变量不存在返回 -1
+STRL -bin &len=&pevar                   // PE 变量对象的内存字节数
 RAND &var                               // 随机 63 位整数
 ```
 

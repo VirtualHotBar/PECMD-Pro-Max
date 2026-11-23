@@ -17,6 +17,9 @@ UEFI/BIOS → bootmgr/bootmgfw.efi → winload.exe/efi → ntoskrnl.exe
 - **入口 B（改 winpeshl.ini）**：保留 `Setup\CmdLine=winpeshl.exe`，把 `winpeshl.ini` 的
   `AppPath` 指向 `PECMD.EXE` 或 `wpeinit.exe`。
 
+> 部分现有 PE 走入口 A，但在 `PECMD.INI` 首行用 `EXEC Winpeshl` 补做原生初始化；若 PECMD 已由
+> `winpeshl.ini` 启动，不要再调用 `Winpeshl`，避免同一初始化链重入。
+
 `winpeshl.ini` 的实际形态：
 
 ```ini
@@ -100,7 +103,7 @@ INIT [选项列表],[等待时间],[USB起始盘符]
 SHEL [-user|-sys] [-shel:"自动命令"] <文件名|命令>[,密码BASE字符串][,重试次数]
 ```
 
-- `-user` 配合 `MAIN --user`；`-sys` 强制系统 Shell
+- `-user` 配合 `MAIN --user`（旧文档写作 `MAIN -user`）；`-sys` 强制系统 Shell
 - Shell 被杀时自动重载
 - 若使用 `HOTK`/`HIDE`，`SHEL` 必须在其**之后**
 

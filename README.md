@@ -18,8 +18,9 @@ PECMD Pro Max 是一个 **AI 编码助手技能文件**，教会 AI 如何编写
 pecmd-pro-max/
 ├── README.md                        ← 你正在阅读
 ├── README.en.md                     ← English version
-├── SKILL.md                         ← 主技能文件 — 心智模型、变量系统、关键规则、陷阱（640行）
+├── SKILL.md                         ← 主技能文件 — 心智模型、变量系统、关键规则、陷阱（649行）
 ├── CHANGELOG.md                     ← 版本变更记录
+├── AUDIT-1.6.0.md                   ← 136 项审计问题逐项修复对照（26 个 P0）
 ├── bin/                             ← 内置 PECMD 1.88.05.94 解释器（x86/x64、GUI/CLI）
 │   └── README.md                    ← 版本、来源、哈希与用法
 ├── examples/                        ← 43 个完整示例（启动/GUI/磁盘/系统/网络/应用）
@@ -27,9 +28,9 @@ pecmd-pro-max/
 ├── tools/
 │   └── verify_skill.py              ← 校验围栏、链接、清单哈希与已知反模式
 └── references/
-    ├── commands-full.md             ← 110+ 条命令完整参考（1990行）
+    ├── commands-full.md             ← 110+ 条命令完整参考（1993行）
     ├── pecmd-gui.md                 ← 完整 GUI 控件与窗口系统参考（2166行）
-    ├── pe-startup.md                ← WinPE 启动流程、环境限制、PE版本差异（255行）
+    ├── pe-startup.md                ← WinPE 启动流程、环境限制、PE版本差异（258行）
     ├── troubleshooting.md           ← 常见错误排查、DLL 调用失败、变量引用（382行）
     └── how-tos/
         ├── storage.md               ← 磁盘/分区/文件/注册表/设备 写法示例

@@ -1081,7 +1081,7 @@ _SUB WinName,L10T10W400H300,Title
 _END
 ```
 
-**级联子菜单：** `MENU -sub:子菜单名 ...` 指向一个 `_SUB` 子菜单（help.txt:2218）。
+**级联子菜单：** `MENU -sub:子菜单名,标题`（也见 `MENU -sub 子菜单名,标题`）指向一个 `_SUB` 子菜单（help.txt:2218）。
 
 ---
 

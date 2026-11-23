@@ -26,7 +26,7 @@ PECMD 脚本是一组平铺的顶层语句。从上到下顺序执行。`_SUB` �
 关键运行时事实：
 - `PECMD.EXE MAIN 路径\PECMD.INI` — 标准 WinPE 入口，执行 INI 并启动消息循环
 - 可在 PECMD 内运行 PECMD：`EXEC =!"%MyNAME%" <命令>` — 用于隔离的子操作
-- `EXIT FILE` 终止整个脚本；`EXIT _SUB` 从当前函数返回
+- `EXIT FILE` 退出当前脚本文件/LOAD 层并返回调用者（多文件嵌套时不是终止整个进程）；`EXIT _SUB` 从当前函数返回
 - 循环体内 `EXIT CONTINUE` 继续下一次迭代；`EXIT -` 跳到当前 `{}` 块尾部；`EXIT LOOP` / `EXIT FORX` / `EXIT BREAK` 跳出循环；`EXIT ToWin` 中止函数返回窗口消息循环
 - 脚本文件常用 `.wcs` 扩展名（也支持 `.wce`、`.wci`、`.wcx`、`.ini`、`.inf`、`.txt`、`.log` 等）。编码声明必须与文件实际字节一致：GBK 用 `#code=936`（PE 生态默认），UTF-8 用 `#code=65001`；有 BOM 时以 BOM 为准。若首行以 `#!` 开头，编码指令放在第二行。
 - 技能内置解释器：`bin/PECMD64.exe`（x64）、`bin/PECMD32.exe`（x86），均为 1.88.05.94 完整版；控制台 I/O 用 `bin/PECMD*-cli.exe`。本地验证不需要外部 SDK，见 `bin/README.md`。
@@ -154,7 +154,7 @@ _END
 ```
 
 窗口形状：`L<左>T<上>W<宽>H<高>`。省略 L/T 则居中。
-窗口样式：`-` = 无标题栏，`#` = 无边框，数字 1-99 = 透明度，`:`透明色。
+窗口样式：`-` = 无标题栏，`#` = 无边框，数字 1-99 = 透明度，`$` = 0-255 刻度，100/$255 = 隐藏，`:`透明色。
 常用标志：`-trap`（关闭按钮不退出）、`-nocap`（无标题栏）、`-nosysmenu`、`-top`、`-size`、`-maxb`、`-disminb`、`-discloseb`、`-nfocus`、`-ntab`、`-forcenomin`、`-scalef`、`-scale[:DPI]`、`-nxp`、`-csize`、`-na`、`-layer`（支持渐透明）、`-disaltmv`（禁用 ALT 拖动）
 
 ### IMPORT 与代码块
@@ -223,9 +223,18 @@ LOOP #%&I%<=10,
     MESS %&I%
     CALC &I=%&I% + 1
 }
-LOOP #1=1, { ... }                                  // # = 整数比较；#1=1 即无限循环
-LOOP $%&a%=done, { ... }                            // $ = 字符串比较
-LOOP |%&f%<1.5, { ... }                             // 省略或 | = 浮点比较
+LOOP #1=1,
+{
+    ...                                             // # = 整数比较；#1=1 即无限循环
+}
+LOOP $%&a%=done,
+{
+    ...                                             // $ = 字符串比较
+}
+LOOP |%&f%<1.5,
+{
+    ...                                             // 省略或 | = 浮点比较
+}
 
 FORX * %&list%,&&item,
 {
@@ -258,7 +267,7 @@ THREAD -tid:&tid CALL WorkerFunc                    // 获取线程 ID
 THREAD --st:128K CALL WorkerFunc                    // 设置栈大小
 
 { LOCK #pecmd                                      // 原子作用域
-    LOCK --exist #MyLock,&&ret                      // 检查锁是否存在
+    LOCK --exist #MyLock,&&ret                      // 0=无 1=有 -1=失败
 }
 LOCK #MyLock,&&ret2                                 // 创建/获取命名锁
 ```
@@ -460,13 +469,13 @@ IFEX #%&::bX64%=3, SET &PtrSz=8! SET &PtrSz=4  // 3=PECMD64, 1=WIN64(32位PECMD�
 FDRV &盘符列表=*:                                        // 枚举所有盘符
 FDRV *vol &卷标,&文件系统=C:                             // 获取卷标和文件系统
 PART list disk,&&全部磁盘                                 // 枚举所有物理磁盘
-PART list disk %&dsk%,&&磁盘信息                          // 字段 2=大小 7=媒体 8=签名 9=总线
+PART list disk %&dsk%,&&磁盘信息                          // 字段 2=大小 7=媒体 8=签名 9=总线 10=分区类型
 PART list part %&dsk%,&&分区列表                          // 列出分区号
 PART -hextp -phy# list part %&dsk%#%&pt%,&&分区信息       // 详细分区信息
 SHOW * %&dsk%#%&pt%,%&盘符%                               // 分配盘符
 SHOW *- %&dsk%#%&pt%,                                     // 移除盘符
 DFMT %&盘符%,NTFS,卷标,1                                  // 第4参非0=快格；省略=快格，0=全格
-DISK ,,,2,U:                                              // 整理盘符：2/22=先主分区，3=只整 U 盘
+DISK ,,,2,U:                                              // 整理盘符：1/4=按序号重排，2/22=先主分区，3=只整 U 盘
 MOUN %&wim%,%&目标目录%,1                                  // 挂载映像 1（只读）
 HIVE PE-SYS,%&离线配置单元文件%                            // 离线注册表：HIVE 子项,文件
 ```
@@ -505,7 +514,7 @@ LOCK --try #MyAppLock,&&locked          // 0=成功锁住，非0=已存在
 IFEX $%&locked%<>0,
 {
     REGI $HKCU\Software\MyApp\WID,&&wid
-    IFEX $%&wid%>0, TEAM ENVI @@Visible=%&wid%:2| ENVI @@POS=%&wid%:::::::1
+    IFEX $%&wid%>0, TEAM ENVI @@Visible=%&wid%:2| ENVI @@POS=%&wid%::::::::1
     EXIT FILE
 }
 // 锁在文件作用域结束时自动释放

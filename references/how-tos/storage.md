@@ -27,6 +27,8 @@ PART list part %&dsk%,&&全部分区
 FORX * %&全部分区%,&&pt,
 {
     FIND $%&pt%=0, EXIT -                         // skip partition 0 (SD card issue)
+    FIND $%&pt%=@, EXIT -                         // skip extended-partition container
+    FIND $%&pt%=-, EXIT -                         // skip empty slot
     PART -hextp -phy# list part %&dsk%#%&pt%,&&分区信息
     // MBR: 分区号 类型 引导 起始 大小 隐藏 结尾 物理# 盘符
     MSTR &&tp,&&start,&&len,&&end,&&phy,&&drv=<2><4><5><7><8><9>%&分区信息%
