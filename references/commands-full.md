@@ -1590,8 +1590,8 @@ LPOS**# [-delims:C] =substring,[count],%&haystack%    // TAB 分隔模式（# = 
 LPOS**$ [-delims:C] =substring,[count],%&haystack%    // 空格分隔模式（$ = 空格分隔）
 ```
 `LPOS` — 查找字符位置（默认不区分大小写）。
-`LPOS*` — 返回所有匹配位置。
-`LPOS**` — 返回匹配计数（第几个匹配）。
+`LPOS*` — 子串模式；`count` 指定第几个匹配（实测 `count=2` 返回第二次出现的位置，`<1` 取最右）。
+`LPOS**` — 返回匹配所在的分段编号（按空格/TAB 等分隔，实测首个字段返回 1）。
 `LPOS***` — 返回计数和位置。
 `-case` — 区分大小写（默认不区分）。
 `-qu` — 去除引号。
