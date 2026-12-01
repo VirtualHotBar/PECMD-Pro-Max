@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.8.2 — 2026-12-01
 
 - 新增 `references/how-tos/cli-headless.md`：把 GUI 型 PECMD 工具改成无界面 CLI 的完整骨架（隐藏窗口、工作线程、WM_CLOSE、文件日志、退出码、INI 参数、检查清单）。
 - 明确进程退出码语义：`EXIT=<n>`、`EXIT <n>` 的差异，`THREAD` 内 `EXIT=` 只结束线程，`KILL \`/强杀关闭回调会吞掉退出码。
