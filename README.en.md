@@ -18,7 +18,7 @@ PECMD Pro Max is an **AI coding assistant skill** that teaches AI coding assista
 pecmd-pro-max/
 ├── README.md                        ← Simplified Chinese
 ├── README.en.md                     ← You're reading it
-├── SKILL.md                         ← Main skill file — mental model, variable system, critical rules, traps (649 lines)
+├── SKILL.md                         ← Main skill file — mental model, variable system, critical rules, traps (671 lines)
 ├── CHANGELOG.md                     ← Version history
 ├── AUDIT.md                         ← Item-by-item closure of 136 audit issues (26 P0)
 ├── RELEASE.md                       ← Release checklist (tag/version/verify/ClawHub)
@@ -29,15 +29,16 @@ pecmd-pro-max/
 ├── tools/
 │   └── verify_skill.py              ← Checks fences, links, manifest hashes, known-bad patterns
 └── references/
-    ├── commands-full.md             ← Complete 110+ command reference (1993 lines)
+    ├── commands-full.md             ← Complete 110+ command reference (2028 lines)
     ├── pecmd-gui.md                 ← Comprehensive GUI controls & window system reference (2166 lines)
     ├── pe-startup.md                ← WinPE boot flow, environment limitations, PE version differences (258 lines)
-    ├── troubleshooting.md           ← Troubleshooting: DLL calls, variable references (382 lines)
+    ├── troubleshooting.md           ← Troubleshooting: DLL calls, variable references (432 lines)
     └── how-tos/
         ├── storage.md               ← Disk/partition/file/registry/device how-tos
         ├── system.md                ← Process/thread/system/utility/callback how-tos
         ├── gui.md                   ← GUI controls/window/drawing how-tos
-        └── net.md                   ← Network/SOCK/COM/WMI how-tos
+        ├── net.md                   ← Network/SOCK/COM/WMI how-tos
+        └── cli-headless.md          ← Turn GUI scripts into headless CLIs: args/window/log/exit code
 ```
 
 ## Key features

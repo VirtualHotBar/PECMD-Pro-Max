@@ -96,6 +96,15 @@ FORX *NL &list,&&line,
 | `<-N>` | 从末尾反向索引 | `<-1>` → "e" |
 | `<~N>` | 剥离引号 | `<~1>` → 去掉外层引号 |
 
+**位置形式与拆分（实测）：**
+- `MSTR &s=pos,len,%&src%`：`pos` 从 1 开始，`len` 是字符数，`len=0` 到末尾；
+  `MSTR &s=2,1,%&src%` 只取第 2 个字符，不是“从 2 取 1 段”。
+- `-trim` 不能和位置形式组合；`MSTR -trim &s=1,4,%&src%` 会把 `1,4,...` 当字符串。
+  去空白要两步：`MSTR &s=1,4,%&src%` 后 `MSTR -trim &s=%&s%`。
+- 拆 `key=value`：`MSTR -delims:== &k,&v=<1><2->%&line%`。`<2->` 保留值里后续的 `=`，
+  `<2*>` 会截断。
+- 整段去外层引号：`MSTR -rq &v=%&v%`。
+
 **排查步骤：**
 
 ```wcs
@@ -142,6 +151,14 @@ LPOS &&pos=CabinetWClass,,%&line%        // 在 line 中查找 CabinetWClass
 // ❌ 错误（参数反了）
 LPOS &&pos=%&line%,,CabinetWClass        // 不会报错但结果不对
 ```
+
+**`LPOS* *` 变量名模式（实测）：** JexChan 等脚本常用
+`LPOS* * &pos=needle,count,&haystackVar`。两个星号（`LPOS*` 后空格再 `*`）时最后一项必须
+是**变量名** `&haystackVar`；写成 `%&haystackVar%` 会返回 0。单星号
+`LPOS* &pos=needle,,%&haystackVar%` 才接受展开值。
+
+**大小写：** `,1,` 里的 `1` 是第几个匹配（count），不是大小写开关；区分大小写用
+`-case`。
 
 ---
 
@@ -338,6 +355,39 @@ SET &::threadResult=
 THREAD* CALL Worker
 // ...稍后读取 %&::threadResult%
 ```
+
+**控件变量遮蔽全局（实测）：** 窗口控件会维护同名变量（`&L1`、`&C5.Check`）。在窗口创建
+的线程/函数里，`%&L1%` 可能读到控件里的空值，即使 `&::L1` 已赋值；`%&::L1%` 才正常。
+跨层传值时不要依赖逐级回退，复制到工作线程自己的本地变量：
+
+```wcs
+ENVI &L1=%&::L1%
+ENVI &L2=%&::L2%
+ENVI &C5.Check=%&::CLI_C5%
+```
+
+复选框的“期望值”应存在不冲突的名字（如 `&::CLI_C5`），再用
+`ENVI @&C5.Check=%&::CLI_C5%` 同步控件；`ENVI &::C5.Check=0` 改不动控件状态，
+`%&C5.Check%` 仍读旧值。
+
+---
+
+## 14. GUI 程序做 CLI：总是返回 0 / 无输出 / 卡住
+
+**症状：** 给窗口型 PECMD 工具加命令行后，构建失败也返回 0；或日志为空；或进程一直不退出。
+
+**原因与处理：**
+- **退出码丢失**：`KILL \` 或窗口关闭回调里的 `KILL *force *tree *__PID` 直接杀进程，
+  后面的 `EXIT=` 不执行。改用 `ENVI @@POSTMSG=<窗口ID>;0x0010;0;0` 发 WM_CLOSE，并在
+  关闭回调里对 CLI 模式跳过强杀。
+- **线程里的 `EXIT=7` 无效**：它只结束线程；进程码由主脚本最后的 `EXIT=` 决定。
+- **无 stdout**：GUI 子系统程序没有可用 stdout，日志写文件（`WRIT-UTF8 ... $+0`），
+  调用方读日志 + 退出码。
+- **卡住**：原流程里的 `MESS`/`TIPS` 在无人值守时会阻塞；CLI 分支先存错误文本，只写日志，
+  不弹框。
+- **参数被空格切开**：`FORX * %*` 不识别引号；用 `CALL 函数 %*` 或按 `%1/%2` 成对解析。
+
+完整骨架、INI 解析和检查清单见 [how-tos/cli-headless.md](how-tos/cli-headless.md)。
 
 ---
 

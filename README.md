@@ -18,7 +18,7 @@ PECMD Pro Max 是一个 **AI 编码助手技能文件**，教会 AI 如何编写
 pecmd-pro-max/
 ├── README.md                        ← 你正在阅读
 ├── README.en.md                     ← English version
-├── SKILL.md                         ← 主技能文件 — 心智模型、变量系统、关键规则、陷阱（649行）
+├── SKILL.md                         ← 主技能文件 — 心智模型、变量系统、关键规则、陷阱（671行）
 ├── CHANGELOG.md                     ← 版本变更记录
 ├── AUDIT.md                         ← 136 项审计问题逐项修复对照（26 个 P0）
 ├── RELEASE.md                       ← 发布检查清单（tag/版本/校验/ClawHub）
@@ -29,15 +29,16 @@ pecmd-pro-max/
 ├── tools/
 │   └── verify_skill.py              ← 校验围栏、链接、清单哈希与已知反模式
 └── references/
-    ├── commands-full.md             ← 110+ 条命令完整参考（1993行）
+    ├── commands-full.md             ← 110+ 条命令完整参考（2028行）
     ├── pecmd-gui.md                 ← 完整 GUI 控件与窗口系统参考（2166行）
     ├── pe-startup.md                ← WinPE 启动流程、环境限制、PE版本差异（258行）
-    ├── troubleshooting.md           ← 常见错误排查、DLL 调用失败、变量引用（382行）
+    ├── troubleshooting.md           ← 常见错误排查、DLL 调用失败、变量引用（432行）
     └── how-tos/
         ├── storage.md               ← 磁盘/分区/文件/注册表/设备 写法示例
         ├── system.md                ← 进程/线程/系统/工具/回调 写法示例
         ├── gui.md                   ← GUI 控件/窗口/绘制 写法示例
-        └── net.md                   ← 网络/SOCK/COM/WMI 写法示例
+        ├── net.md                   ← 网络/SOCK/COM/WMI 写法示例
+        └── cli-headless.md          ← GUI 脚本改无界面 CLI：参数/隐藏窗口/日志/退出码
 ```
 
 ## 核心特性

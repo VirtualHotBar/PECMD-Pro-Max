@@ -7,7 +7,7 @@ description: |
   系统信息收集、PE/预安装环境工具、PECMD 代码调试。
   参考文件：references/commands-full.md、references/pecmd-gui.md、references/pe-startup.md、
   references/how-tos/storage.md、references/how-tos/system.md、references/how-tos/gui.md、references/how-tos/net.md、
-  references/troubleshooting.md。内置 bin/（PECMD 1.88 解释器）与 examples/（43 个完整示例）。
+  references/how-tos/cli-headless.md、references/troubleshooting.md。内置 bin/（PECMD 1.88 解释器）与 examples/（43 个完整示例）。
 compatibility: 需要 PECMD2012 v1.88+ 解释器。脚本运行于 PECMD/WinCMD 环境，非 cmd.exe。
 ---
 
@@ -67,6 +67,7 @@ PECMD 有**四种访问前缀**，对应三种存储层级，外加逐级查找�
 10. `ENVI $var=val`（`$` 后有空格）= 系统级环境变量并广播，最多等待 5 秒；`ENVI$var=val`（无空格）= 十六进制转字符串。普通进程环境用 `ENVI var=`（ForceLocal=0）或 `ENVI ^var=`。
 11. `ENVI-ex 返回名=[&|&&]变量名` — 检查变量是否存在（`&`=PE，`&&`=本级 PE，省略=环境）。
 12. `ENVI^ EXPORTLOCAL=1` — 允许 `EXEC` 子进程继承 PE 变量（默认 0 不继承）。
+13. **控件变量不是普通 PE 变量**：窗口内 `%&Ctrl.Check%`、`%&Ctrl.isel%`、列表值来自控件自身存储，`ENVI &::Ctrl.Check=0` 不会改变它，`%&Ctrl.Check%` 仍读到旧值；改控件状态用 `ENVI @&Ctrl.Check=0`。在窗口/线程回调里，同名控件变量还会遮蔽 `&::` 的逐级回退——需要跨层传值时复制到工作线程自己的本地变量（`ENVI &L1=%&::L1%`），不要依赖 `%&L1%` 自动落到 `&::L1`。
 
 ### ENVI^ / ENVI @@ 运行时控制命令
 
@@ -145,6 +146,20 @@ CALL @--                           // 卸载当前 Win 环境（不接窗口名�
 CALL @--popmenu[:x.y[:对齐]] 菜单名 // 弹出菜单（对齐：1=左 2=上 4=右 8=下）
 CALL --mem &变量名 [*] [参数]      // 执行内存中的动态函数代码
 ```
+
+### 脚本参数与命令行
+
+`LOAD script.wcs a "b c"`（以及编译后 EXE 的启动参数）在脚本顶层可见为 `%1..%n`：
+
+```wcs
+// %1=a, %2="b c"（保留引号）；%~1 去掉引号
+CALL Worker %*                     // 转发给函数：引号保留，可安全传含空格路径
+FORX * %* ,&tok, ...               // 陷阱：按空格硬切，引号不生效（"b c" 被切成两段）
+```
+
+- `%*` 是原始参数串；`CALL 函数 %*` 会按引号正确分组，适合转发。
+- `%#` 是参数表项数（含脚本/函数自身），不是“用户参数个数”；不要用 `%#%`（会多一个字面 `%`）。
+- 长选项列表建议用 `--config profile.ini` + 少量 `--src/--out` 覆盖，避免在 PECMD 里做复杂的引号解析。完整套路见 [how-tos/cli-headless.md](references/how-tos/cli-headless.md)。
 
 ### 窗口（GUI）
 
@@ -538,11 +553,11 @@ SED &&ext=-1,.*\.,,  ,%&filename%                          // 获取扩展名（
 LPOS &&pos=needle,,%&haystack%                            // 查找首次出现（不区分大小写）
 ```
 
-> **MSTR 注意事项：** 默认分隔符为空格。`-delims:09` 指定制表符（十六进制 09）。字段索引从 1 开始。`<N>` = 单个字段，`<N->` = 字段 N 到末尾，`<N*>` = 从第 N 段到末尾（多变量时依次分配），`<~N>` = 剥离引号，`<-N>` = 从末尾反向索引。`MSTR*` = TAB 分隔，`MSTR$` = 空格分隔（连续空格视为单个）。如果 MSTR 返回空，先用 `WRIT` 打印源变量确认格式，或改用 `FORX *` 按空格逐字段拆分作为替代。
+> **MSTR 注意事项：** 默认分隔符为空格。`-delims:09` 指定制表符（十六进制 09）。字段索引从 1 开始。`<N>` = 单个字段，`<N->` = 字段 N 到末尾，`<N*>` = 从第 N 段到末尾（多变量时依次分配），`<~N>` = 剥离引号，`<-N>` = 从末尾反向索引。`MSTR*` = TAB 分隔，`MSTR$` = 空格分隔（连续空格视为单个）。位置形式 `MSTR &s=pos,len,%&src%`：`pos` 从 1 开始，`len` 是字符数，`len=0` 表示从 `pos` 到末尾（`2,1` 只取第 2 个字符）。`-trim` 不能与位置形式组合，去空白分两步：先 `MSTR &s=1,4,%&src%`，再 `MSTR -trim &s=%&s%`。按 `=` 拆 `key=value` 用 `MSTR -delims:== &k,&v=<1><2->%&line%`，`<2->` 保留值里后续的 `=`，`<2*>` 会截断。整段去引号用 `MSTR -rq &v=%&v%`。如果 MSTR 返回空，先用 `WRIT` 打印源变量确认格式。
 >
 > **SED 注意事项：** SED 默认使用正则模式。`.` 匹配任意字符，非字面量句号。匹配字面量句号用 `\.`。使用标志字符 `*` 可切换为字面量模式（不解释正则）。count=0 替换全部匹配，count=N 替换前 N 个，count=-N 替换后 N 个。`0:0` 与 `0` 等价。`-t` 标志启用字符集翻译，`-ni` 标志不区分大小写。模式中的空格作为参数分隔符处理时可能引起问题——用变量间接传递含空格的模式。
 >
-> **LPOS 注意事项：** 参数顺序为 `LPOS &&pos=needle,,haystack`（查找目标在前，源字符串在后）。返回首次出现的位置索引。加 `,1,` 可区分大小写。`RPOS` 从末尾查找。
+> **LPOS 注意事项：** 参数顺序为 `LPOS &pos=needle,count,%&haystack%`（查找目标在前，源字符串在后），返回首次出现的位置。默认不区分大小写，`-case` 才区分；count 表示第几个匹配（`<1` 时取最右），不是大小写开关。社区/商业脚本常见的 `LPOS* * &pos=needle,count,&haystack`（两个星号、最后传变量名）是子串+变量名模式，把最后一项写成 `%&haystack%` 会返回 0；单星号 `LPOS* ... ,%&haystack%` 才接受展开值。`RPOS` 从末尾查找。
 
 含错误处理和边界情况处理的完整展开版本，参见 [how-tos/storage.md](references/how-tos/storage.md)（磁盘/注册表/文件）、[how-tos/system.md](references/how-tos/system.md)（进程/线程/定时器）、[how-tos/net.md](references/how-tos/net.md)（网络/COM）。
 
@@ -605,6 +620,12 @@ CALC -err=0 &r=%&a% / %&b%                            // 出错时返回默认�
 30. **POS 查询**：`ENVI @控件.POS=?&L:&T:&W:&H`（`:` 分隔，`?` 后不加 `;`）。
 31. **`CALL @--`**：卸载 Win 环境，不是关闭窗口；关窗用 `KILL`。
 32. **单实例**：用 `LOCK --try #名,&v` 在文件作用域持锁；不要把 `&v` 建在 `{}` 内再出块判断。
+33. **进程退出码**：`EXIT=<数字>` 设置进程退出码（如 `EXIT=7`）；`EXIT 7` 是无效语法，进程返回 1。`THREAD` 里的 `EXIT=7` 只结束该线程，主脚本仍按自己的 `EXIT=` 返回。
+34. **关窗会吞掉退出码**：`KILL \` 或窗口关闭回调里的 `KILL *force *tree *__PID` 会直接终止进程，后面的 `EXIT=` 不执行。CLI 模式应 `ENVI @@POSTMSG=<窗口ID>;0x0010;0;0` 发 WM_CLOSE，并在关闭回调里跳过强杀，`CALL @窗口` 返回后再 `EXIT=<code>`。
+35. **GUI 子系统没有 stdout**：编译成 GUI 程序的 PECMD 脚本，`WRIT -` 在管道里看不到。CLI 模式必须把结果/错误用 `WRIT-UTF8 <log>,$+0,...` 写文件，调用方读文件 + 进程退出码。
+36. **脚本参数引号**：`%1..%n` 保留外层引号，`%~1` 去掉；`CALL Sub %*` 按引号正确分组，`FORX * %*` 按空格硬切。含空格路径不要交给 `FORX * %*`。
+37. **`LOGS` 不是自动落盘**：单独 `LOGS` 只停止/初始化日志；要落盘用 `LOGS * <file>`（或 `LOAD --logs:<file>`）。
+38. **控件变量遮蔽全局**：窗口内同名 `&Ctrl`/`&Ctrl.Check` 会挡住 `&::` 回退，`ENVI &::Ctrl.Check=` 改不动控件；用 `ENVI @&Ctrl.Check=`，跨层传值先复制到工作线程本地变量。
 
 ## $9 参考文件
 
@@ -621,6 +642,7 @@ CALC -err=0 &r=%&a% / %&b%                            // 出错时返回默认�
 | `references/how-tos/system.md` | 进程、线程、定时器、系统信息、加密、工具 |
 | `references/how-tos/gui.md` | GUI 模式：动态控件、选项卡、GDI、拖放等 |
 | `references/how-tos/net.md` | 网络、SOCK、COM/WMI 写法示例 |
+| `references/how-tos/cli-headless.md` | 把 GUI 脚本改成无界面 CLI：参数、隐藏窗口、日志、退出码 |
 | `references/troubleshooting.md` | 常见错误排查、DLL 调用失败、变量引用问题 |
 
 ## $10 输出规范

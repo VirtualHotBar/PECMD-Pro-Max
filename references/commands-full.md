@@ -119,7 +119,16 @@ EXIT CONTINUE  // 继续下一次迭代（LOOP/FORX）
 EXIT BLOCK     // 跳到当前 {} 块尾部
 EXIT -         // 同 EXIT BLOCK
 EXIT ToWin     // 中止函数执行，立即返回窗口消息循环（推荐使用）
+EXIT=7         // 设置进程退出码（只能写等号形式）
 ```
+
+**退出码与窗口生命周期：**
+- `EXIT=<数字>` 在**主脚本**结束时设置进程退出码；`EXIT 7`（空格）是无效语法，进程返回 1。
+- `THREAD` 里的 `EXIT=7` 只结束该线程，不改变进程退出码；进程码由主脚本最后的 `EXIT=` 决定。
+- `KILL \`、`KILL *force *tree *__PID` 会直接终止进程，后续 `EXIT=` 不执行（常见于窗口关闭
+  回调的清理函数），CLI 场景会永远返回 0。需要返回码时用
+  `ENVI @@POSTMSG=<窗口ID>;0x0010;0;0` 发 WM_CLOSE，让 `CALL @窗口` 正常返回后再 `EXIT=<code>`。
+- 实测：隐藏窗口（`ENVI @this.Visible=0`）仍运行消息循环，可配合 `THREAD*` 做无界面构建。
 
 ### IMPORT — 包含库文件
 ```
@@ -159,6 +168,12 @@ LOAD -del path.ini                         // 加载后删除该脚本
 LOAD path\*.ini *FuncName args             // 调用脚本中的指定函数
 ```
 加载优先级：PEI > #number > WCI/WCS/WCE/WCZ > EXE/COM/NTR/NTE/BAT/CMD > DLL。
+
+**脚本参数：** `LOAD script.wcs a "b c"` 在脚本顶层暴露 `%1..%n`（`%1=a`，`%2="b c"`，
+保留外层引号）；`%~1` 去引号。`CALL 函数 %*` 会按引号正确分组，适合转发；`FORX * %*`
+按空格硬切、忽略引号，含空格路径不能用。`%#` 是参数表项数（含脚本自身），`%#%` 会多一个
+字面 `%`。编译后的 EXE 同样把启动参数放进 `%1..%n`。完整无界面 CLI 模式见
+[how-tos/cli-headless.md](how-tos/cli-headless.md)。
 
 ### THREAD / THRD — 创建线程
 ```
@@ -1527,6 +1542,13 @@ MSTR &count=<#>%&data%                  // `串号#` 返回总字段数（# 替�
 `-left`：保留字符串最开头的空白（TAB 方式默认开启）。
 `<#>`：用 `#` 替代数字索引，返回总字段数。
 
+**位置形式：** `MSTR &s=pos,len,%&src%` 中 `pos` 从 1 开始，`len` 是字符数，`len=0`
+表示从 `pos` 到末尾。`MSTR &s=2,1,%&src%` 取第 2 个字符；`2,3` 取第 2~4 个字符。
+`-trim` 不能与位置形式组合（会把 `1,4,...` 当成待处理字符串），去空白分两步写。
+
+**拆 `key=value`：** `MSTR -delims:== &k,&v=<1><2->%&line%`；`<2->` 会保留值里后续的
+`=`（`a=b=c` → `k=a`, `v=b=c`），`<2*>` 会截断为 `b`。整段去引号用 `MSTR -rq &v=%&v%`。
+
 ### SED — 字符串/正则替换
 ```
 SED [flags] &r=count,pattern,replacement,%&source%
@@ -1575,6 +1597,14 @@ LPOS**$ [-delims:C] =substring,[count],%&haystack%    // 空格分隔模式（$ 
 `-qu` — 去除引号。
 `-delims:C` — 自定义分隔符（支持 `\n\r\t\v\f\b`）。
 count < 1 时返回最右边位置。返回 0 表示未找到。
+
+**变量名模式（重要）：** `LPOS* * &pos=needle,count,&haystackVar`——`LPOS*` 后加一个
+空格和 `*` 时，最后一个参数必须是**变量名**（`&haystackVar`），写成 `%&haystackVar%`
+会返回 0。单星号 `LPOS* ... ,%&haystackVar%` 接受展开值。JexChan 系脚本里的
+`LPOS* * &sPOS=...,1,&STR` 就是这种写法。
+
+**大小写：** `,1,` 里的 `1` 是“第几个匹配”（count），不是大小写开关；区分大小写用
+`-case`。
 
 ### 其他字符串操作
 ```
@@ -1667,6 +1697,11 @@ KILL -svr2                                 // 用于 MESS-svr2
 KILL -exitcode:NUM process.exe             // 设置退出代码
 KILL ** process.exe                        // 强制同步终止
 ```
+
+`KILL \` 和 `KILL *force *tree *__PID` 会立即结束进程，**不执行**后续 `EXIT=`，所以脚本的
+退出码会丢失（常表现为“构建失败也返回 0”）。需要退出码时不要用 KILL 关自己的主窗口，
+改用 `ENVI @@POSTMSG=<窗口ID>;0x0010;0;0` 发 WM_CLOSE，等 `CALL @窗口` 返回后再
+`EXIT=<code>`。`KILL -exitcode:NUM` 只能设置**其它**进程的退出码。
 
 ### LOGS — 调试日志 / 控制台输出
 ```

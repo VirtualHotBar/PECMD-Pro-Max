@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- 新增 `references/how-tos/cli-headless.md`：把 GUI 型 PECMD 工具改成无界面 CLI 的完整骨架（隐藏窗口、工作线程、WM_CLOSE、文件日志、退出码、INI 参数、检查清单）。
+- 明确进程退出码语义：`EXIT=<n>`、`EXIT <n>` 的差异，`THREAD` 内 `EXIT=` 只结束线程，`KILL \`/强杀关闭回调会吞掉退出码。
+- 补充脚本参数规则：`%1..%n` 保留引号、`%~1` 去引号、`CALL Sub %*` 引号安全、`FORX * %*` 按空格硬切、`%#` 计数含脚本自身。
+- 补充控件变量作用域：同名控件会遮蔽 `&::` 回退，`ENVI &::Ctrl.Check=` 改不动控件，需 `ENVI @&Ctrl.Check=` 并复制到工作线程本地。
+- 修正 LPOS 说明：`,1,` 是匹配序号不是大小写开关；补充 `LPOS* * ... ,&var` 变量名模式。
+- 补充 MSTR 位置形式（`pos,len`，`len=0` 到末尾）、`-trim` 需分两步、`-delims:== ... <2->` 保留值中的 `=`。
+
 ## 1.8.1 — 2026-11-24
 
 - 修复发布包字节稳定性：新增 `.gitattributes`，将 `examples/**` 与 `bin/**` 标记为 `-text`，避免跨平台 checkout 转换 CRLF 导致 SHA256 清单失配。
